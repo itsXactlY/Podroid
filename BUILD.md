@@ -89,10 +89,10 @@ On launch the app re-extracts assets (stamped by `lastUpdateTime`, so a reinstal
 always re-extracts the new squashfs) and boots the VM. **Give the TCG VM
 ~2–8 min** to settle before ports/SSH respond.
 
-**Reach the pod from the desktop** (the pod binds `127.0.0.1:9091` *on the
-device* via the QMP-injected forward — `PodroidService` auto-injects 9091/9092):
+**Reach the pod from the desktop** (the pod binds `127.0.0.1:49091` *on the
+device* via the QMP-injected forward — `PodroidService` auto-injects 49091/49092):
 ```bash
-$ADB forward tcp:19091 tcp:9091
+$ADB forward tcp:19091 tcp:49091
 curl http://127.0.0.1:19091/api/status            # NO ssh tunnel needed
 ```
 
@@ -137,7 +137,7 @@ IRIS_FEDERATION_SCHEME=http
   VM and SSH drops mid-load (`kex_exchange_identification: Connection closed`),
   often leaving it wedged. **Reliable path:** `am force-stop` + `am start` and
   let the *normal boot* run `iris-pod start_pre`, which loads the tar itself
-  (~6–10 min) while the VM stays stable. Then poll `:9091` patiently.
+  (~6–10 min) while the VM stays stable. Then poll `:49091` patiently.
 - **The OpenRC `podman` service lies.** `rc-service podman status` can report
   `failed to start` while `podman info` works fine and the container runs. Don't
   gate on it.
@@ -148,7 +148,7 @@ IRIS_FEDERATION_SCHEME=http
   a wedged VM is usually load, not Doze).
 - **`asm_stamp` re-extract** is keyed on `lastUpdateTime`, so every reinstall
   re-extracts — no `versionCode` bump needed for asset changes.
-- **Verify a deploy** without a phone reboot: `adb forward` to `:9091` and hit
+- **Verify a deploy** without a phone reboot: `adb forward` to `:49091` and hit
   `/api/status` (200), `/api/federation/handshake` (401, session-gated),
   `/api/federation/relay-circuit` (503 unless `IRIS_FEDERATION_RELAY=1`).
 - **Cross-host DHT (UDP 8468) through QEMU SLIRP is unreliable** — an

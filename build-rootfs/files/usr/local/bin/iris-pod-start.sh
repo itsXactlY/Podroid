@@ -43,7 +43,7 @@ PODMAN_FLAGS="\
 # (…&gwkey=…&onion=…). Proven phone <-> desktop browser 2026-10-01. Was dht,
 # whose bootstrap node never existed in the field (running DHT-less).
 # IRIS_TLS_ENABLED=false: the Android client (IrisGateway.kt) speaks PLAIN
-# http://127.0.0.1:9091 over the Podroid port-forward. config.yaml bakes
+# http://127.0.0.1:49091 over the Podroid port-forward. config.yaml bakes
 # tls.enabled=true + mTLS (require_client_cert), which would serve HTTPS and
 # reject the plain client. The env override (gateway_tls precedence:
 # IRIS_TLS_ENABLED > config > auto) forces plain HTTP, deterministically.
@@ -125,7 +125,7 @@ fi
 PODMAN_FLAGS="${PODMAN_FLAGS} -e IRIS_DLM_IDENTITY=$(cat "${GATEWAY_ID_FILE}")"
 
 # Build the final command and exec into podman run.
-# We use --network=host so the WS port 9092 is reachable from the
+# We use --network=host so the WS port 49092 is reachable from the
 # guest's eth0 directly; podroid-forward on the host then forwards
-# 9091/9092 to 127.0.0.1 on the Android side.
+# 49091/49092 to 127.0.0.1 on the Android side.
 exec podman run ${PODMAN_FLAGS} "${IRIS_IMAGE}"

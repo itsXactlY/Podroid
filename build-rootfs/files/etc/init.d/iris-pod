@@ -15,7 +15,7 @@
 #   - status: podman ps | grep iris-messenger
 #
 # Note: this is the SCRIPT that runs inside the VM. The Android side
-# (iris-android) does the podroid-forward setup to expose 9091/9092
+# (iris-android) does the podroid-forward setup to expose 49091/49092
 # from the guest to the host's loopback.
 # ────────────────────────────────────────────────────────────────────
 
@@ -37,10 +37,10 @@ IRIS_DATA_DIR="${IRIS_DATA_DIR:-/var/lib/iris}"
 IRIS_CONFIG="${IRIS_CONFIG:-/etc/iris/runtime.env}"
 
 # Container runtime knobs.
-IRIS_HOST_PORT_REST="${IRIS_HOST_PORT_REST:-9091}"
-IRIS_HOST_PORT_WS="${IRIS_HOST_PORT_WS:-9092}"
-IRIS_CONTAINER_PORT_REST="${IRIS_CONTAINER_PORT_REST:-9091}"
-IRIS_CONTAINER_PORT_WS="${IRIS_CONTAINER_PORT_WS:-9092}"
+IRIS_HOST_PORT_REST="${IRIS_HOST_PORT_REST:-49091}"
+IRIS_HOST_PORT_WS="${IRIS_HOST_PORT_WS:-49092}"
+IRIS_CONTAINER_PORT_REST="${IRIS_CONTAINER_PORT_REST:-49091}"
+IRIS_CONTAINER_PORT_WS="${IRIS_CONTAINER_PORT_WS:-49092}"
 
 command="/usr/local/bin/iris-pod-start.sh"
 command_background="yes"
