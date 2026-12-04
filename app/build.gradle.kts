@@ -80,8 +80,9 @@ android {
         // Tor circuit is hedged onto the always-ready standby after 4 s, so one bad circuit no
         // longer holds every later message to that peer for up to a minute.
         // 57 / 1.5.8: the guest's Iris image is Iris main 5c944b7 (shipped by jackbox/autoship).
-        versionCode = 57
-        versionName = "1.5.8"
+        // 58 / 1.5.9: the guest's Iris image is Iris main b0ab0b4 (shipped by jackbox/autoship).
+        versionCode = 58
+        versionName = "1.5.9"
         buildConfigField("String", "QEMU_VERSION", "\"$podroidQemuVersion\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
