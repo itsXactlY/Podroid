@@ -42,8 +42,13 @@ stty rows "$_r" cols "$_c" 2>/dev/null
 # setting a NEW password that still has to pass the rules below. dropbear is
 # untouched by it.
 _forced=0
+_rescue=0
 [ ! -f /etc/podroid/password-set ] && _forced=1
-case "${1:-}" in rescue|RESCUE) _forced=1 ;; esac
+# getty runs us as `login -- <name typed>`, so the name is not the first
+# argument. Checking only $1 meant `rescue` never worked from the console.
+for _a in "$@"; do
+    case "$_a" in rescue|RESCUE) _forced=1; _rescue=1 ;; esac
+done
 
 if [ "$_forced" = "1" ]; then
     printf '\n'
@@ -124,4 +129,6 @@ if [ "$_forced" = "1" ]; then
     done
 fi
 
+# "rescue" is not an account: go on to root, with the password just set.
+[ "$_rescue" = 1 ] && exec /bin/login root
 exec /bin/login "$@"
