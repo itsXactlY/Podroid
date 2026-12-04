@@ -79,8 +79,9 @@ android {
         // 56 / 1.5.7: the guest's Iris image is Iris main d5fc171 — a send stuck on a stalled
         // Tor circuit is hedged onto the always-ready standby after 4 s, so one bad circuit no
         // longer holds every later message to that peer for up to a minute.
-        versionCode = 56
-        versionName = "1.5.7"
+        // 57 / 1.5.8: the guest's Iris image is Iris main 5c944b7 (shipped by jackbox/autoship).
+        versionCode = 57
+        versionName = "1.5.8"
         buildConfigField("String", "QEMU_VERSION", "\"$podroidQemuVersion\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
