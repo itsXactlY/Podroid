@@ -224,6 +224,17 @@ ln -sf podroid-hostd "$ROOTFS/usr/local/bin/podroid-server"
 chmod +x "$ROOTFS/usr/local/bin/podroid-"*
 mkdir -p "$ROOTFS/etc/conf.d"
 cp /work/files/etc/conf.d/podroid "$ROOTFS/etc/conf.d/"
+
+# Podman has to start after podroid-bootstrap has bind-mounted the real container
+# store: parallel boot ran its restart pass against whatever was mounted at that
+# moment. And a container that cannot start must stay that container's problem.
+# A failed start_post marked the whole service failed, so iris-pod, which needs
+# it and would have replaced the broken container, never ran again.
+printf '\nrc_need="podroid-bootstrap"\n' >> "$ROOTFS/etc/conf.d/podman"
+sed -i 's/^\tstart_containers$/\tstart_containers || ewarn "a container with a restart policy did not start"\n\treturn 0/' \
+    "$ROOTFS/etc/init.d/podman"
+grep -q 'did not start' "$ROOTFS/etc/init.d/podman" \
+    || { echo "FATAL: /etc/init.d/podman changed upstream, start_post not patched" >&2; exit 1; }
 # vsock agent's initial forward table (read at podroid-vsock startup).
 mkdir -p "$ROOTFS/etc/podroid"
 cp /work/files/etc/podroid/forwards.conf "$ROOTFS/etc/podroid/forwards.conf"

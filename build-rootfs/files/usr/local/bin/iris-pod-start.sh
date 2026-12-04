@@ -26,7 +26,7 @@ IRIS_CONFIG="${IRIS_CONFIG:-/etc/iris/runtime.env}"
 PODMAN_FLAGS="\
     --name=${IRIS_CONTAINER_NAME} \
     --detach \
-    --restart=unless-stopped \
+    --restart=on-failure \
     --network=host \
     -e LC_ALL=C.UTF-8 \
     -e LANG=C.UTF-8 \
@@ -35,6 +35,8 @@ PODMAN_FLAGS="\
     -e IRIS_TLS_ENABLED=false \
     -e IRIS_RELAY_TRANSPORT=tor \
 "
+# --restart=on-failure: podman restarts a crashed gateway, but does not start it
+# at boot. Booting it is this script's job, which replaces the container anyway.
 # IRIS_RELAY_TRANSPORT=tor: the Podroid pod's reason for existing is
 # cross-NAT federation from a phone on LTE/CGNAT. The pod publishes itself as a
 # v3 onion (tor is baked into the iris binary) and dials peers' onions — both
@@ -124,8 +126,26 @@ if [ ! -s "${GATEWAY_ID_FILE}" ]; then
 fi
 PODMAN_FLAGS="${PODMAN_FLAGS} -e IRIS_DLM_IDENTITY=$(cat "${GATEWAY_ID_FILE}")"
 
-# Build the final command and exec into podman run.
+# Build the final command and run it.
 # We use --network=host so the WS port 49092 is reachable from the
 # guest's eth0 directly; podroid-forward on the host then forwards
 # 49091/49092 to 127.0.0.1 on the Android side.
-exec podman run ${PODMAN_FLAGS} "${IRIS_IMAGE}"
+run_pod() { podman run ${PODMAN_FLAGS} "${IRIS_IMAGE}"; }
+
+if ! run_pod; then
+    # A hard Stop can leave the image or the new container half-written (empty
+    # layer files), and `podman image exists` still says yes. The shipped
+    # tarball is a good copy, so rebuild from it, once.
+    echo "iris-pod: start failed, reloading the image from the shipped tarball" >&2
+    podman rm -f "${IRIS_CONTAINER_NAME}" 2>/dev/null || true
+    podman rmi -f "${IRIS_IMAGE}" 2>/dev/null || true
+    for _tar in /usr/local/share/iris/iris-messenger-arm64.tar \
+                /usr/local/share/iris/iris-messenger-amd64.tar; do
+        [ -f "${_tar}" ] || continue
+        podman load -i "${_tar}" || exit 1
+        break
+    done
+    run_pod || exit 2
+fi
+# Make the new container durable before anyone can press Stop.
+sync

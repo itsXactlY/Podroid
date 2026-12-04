@@ -95,13 +95,15 @@ start_pre() {
         _iris_have="$(cat "${_iris_stamp}" 2>/dev/null)"
         if ! podman image exists "${IRIS_IMAGE}" 2>/dev/null; then
             einfo "Loading iris-messenger image from ${_iris_tar} (not present yet)"
-            podman load -i "${_iris_tar}" && printf '%s\n' "${_iris_want}" > "${_iris_stamp}"
+            # sync before the stamp: it must never vouch for an image that a
+            # Stop can still take away.
+            podman load -i "${_iris_tar}" && sync && printf '%s\n' "${_iris_want}" > "${_iris_stamp}"
         elif [ -n "${_iris_want}" ] && [ "${_iris_want}" != "${_iris_have}" ]; then
             einfo "Vendored iris-messenger image changed — reloading from ${_iris_tar}"
             # Drop the running container first: `podman run` binds the image at
             # create time, so a live container would keep the old one alive.
             podman rm -f "${IRIS_CONTAINER_NAME}" 2>/dev/null || true
-            if podman load -i "${_iris_tar}"; then
+            if podman load -i "${_iris_tar}" && sync; then
                 printf '%s\n' "${_iris_want}" > "${_iris_stamp}"
             else
                 # Keep the old image rather than leave the phone with no pod;
